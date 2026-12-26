@@ -7,6 +7,7 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import edivad.dimstorage.DimStorage;
 import edivad.dimstorage.setup.Config;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -17,7 +18,8 @@ public class DimCommands {
   public static LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("dimtablet");
 
   public static void init(CommandDispatcher<CommandSourceStack> dispatcher) {
-    root.then(Commands.literal("add").requires(Commands.hasPermission(Commands.LEVEL_ALL)).executes(context -> {
+    root.then(Commands.literal("add")
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL)).executes(context -> {
       var player = context.getSource().getPlayerOrException();
       Item item = player.getMainHandItem().getItem();
 
@@ -31,7 +33,8 @@ public class DimCommands {
       return 0;
     }));
 
-    root.then(Commands.literal("remove").requires(Commands.hasPermission(Commands.LEVEL_ALL)).executes(context -> {
+    root.then(Commands.literal("remove")
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL)).executes(context -> {
       var player = context.getSource().getPlayerOrException();
       Item item = player.getMainHandItem().getItem();
 
@@ -46,7 +49,8 @@ public class DimCommands {
     }));
 
     root.then(
-        Commands.literal("removeAll").requires(Commands.hasPermission(Commands.LEVEL_ALL)).executes(context -> {
+        Commands.literal("removeAll")
+            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL)).executes(context -> {
           Config.DimTablet.ALLOW_LIST.set(new ArrayList<>());
           var player = context.getSource().getPlayerOrException();
           player.sendSystemMessage(
@@ -54,7 +58,8 @@ public class DimCommands {
           return 0;
         }));
 
-    root.then(Commands.literal("list").requires(Commands.hasPermission(Commands.LEVEL_ALL)).executes(context -> {
+    root.then(Commands.literal("list")
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL)).executes(context -> {
       var player = context.getSource().getPlayerOrException();
       player.sendSystemMessage(
           Component.literal("These are the items that the DimTablet will move:"));

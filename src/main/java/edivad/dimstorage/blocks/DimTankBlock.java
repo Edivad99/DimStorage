@@ -19,13 +19,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
@@ -37,7 +36,9 @@ public class DimTankBlock extends DimBlockBase implements SimpleWaterloggedBlock
   private static final VoxelShape BOX = box(2, 0, 2, 14, 16, 14);
 
   public DimTankBlock(Properties properties) {
-    super(properties.sound(SoundType.GLASS).requiresCorrectToolForDrops().strength(3.5F)
+    super(properties.sound(BlockSoundSets.GLASS)
+        .requiresCorrectToolForDrops()
+        .strength(3.5F)
         .noOcclusion());
     this.registerDefaultState(defaultBlockState().setValue(WATERLOGGED, false));
   }
@@ -83,13 +84,13 @@ public class DimTankBlock extends DimBlockBase implements SimpleWaterloggedBlock
   @Override
   public int getLightEmission(BlockState state, BlockGetter blockGetter, BlockPos pos) {
     if (blockGetter.getBlockEntity(pos) instanceof BlockEntityDimTank tank) {
-      var fluid = tank.liquidState.clientLiquid;
-      if (!fluid.isEmpty()) {
-        var fluidType = fluid.getFluid().getFluidType();
+      var fluidStack = tank.liquidState.clientLiquid;
+      if (!fluidStack.isEmpty()) {
+        var fluid = fluidStack.getFluid();
         if (blockGetter instanceof BlockAndLightGetter blockAndLight) {
-          return fluidType.getLightLevel(fluid.getFluid().defaultFluidState(), blockAndLight, pos);
+          return fluid.getLightEmission(fluid.defaultFluidState(), blockAndLight, pos);
         } else {
-          return fluidType.getLightLevel(fluid);
+          return fluid.getLightEmission();
         }
       }
     }
@@ -110,7 +111,7 @@ public class DimTankBlock extends DimBlockBase implements SimpleWaterloggedBlock
 
   @Override
   protected FluidState getFluidState(BlockState state) {
-    return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
   }
 
   @Override
@@ -121,8 +122,9 @@ public class DimTankBlock extends DimBlockBase implements SimpleWaterloggedBlock
 
   @Override
   public boolean canPlaceLiquid(@Nullable LivingEntity entity, BlockGetter blockGetter, BlockPos pos,
-      BlockState state, Fluid fluidIn) {
-    return SimpleWaterloggedBlock.super.canPlaceLiquid(entity, blockGetter, pos, state, fluidIn);
+      BlockState state, FluidState fluidStateIn) {
+    return SimpleWaterloggedBlock.super.canPlaceLiquid(entity, blockGetter, pos, state,
+        fluidStateIn);
   }
 
   @Override

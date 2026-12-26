@@ -7,9 +7,9 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'net.neoforged.moddev' version "$mod_dev_gradle"
-    id 'se.bjurr.gitchangelog.git-changelog-gradle-plugin' version '3.1.2'
-    id 'me.modmuss50.mod-publish-plugin' version '2.2.0'
-    id 'com.diffplug.spotless' version '8.9.0'
+    id 'se.bjurr.gitchangelog.git-changelog-gradle-plugin' version '3.4.2'
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
+    id 'com.diffplug.spotless' version '8.12.0'
 }
 
 def isRelease = System.getenv('CURSEFORGE_TOKEN')
@@ -109,7 +109,7 @@ repositories {
 }
 
 dependencies {
-    //implementation "edivad:EdivadLib-$minecraft_version:4.1.0-snapshot"
+    //implementation "edivad:EdivadLib-$minecraft_version:4.2.0-snapshot"
     implementation "curse.maven:edivadlib-638508:$edivadlib_id"
 
     compileOnly "mcjty.theoneprobe:theoneprobe:$top_version"
@@ -229,7 +229,7 @@ tasks.register('makeChangelog', GitChangelogTask) {
 publishMods {
     displayName = "DimStorage-$minecraft_version-$mod_version"
     version = mod_version
-    type = STABLE
+    type = mod_beta.toBoolean() ? BETA : STABLE
 
     def changelogFile = file('CHANGELOG.md')
     changelog = changelogFile.exists() ? changelogFile.text : 'CHANGELOG.md not found'

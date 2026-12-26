@@ -16,11 +16,11 @@ public abstract class DimStorageMenu extends AbstractContainerMenu {
   protected void addInventorySlots(Container playerInventory) {
     for (int y = 0; y < 3; y++) {
       for (int x = 0; x < 9; x++) {
-        this.addSlot(new Slot(playerInventory, x + y * 9 + 9, 8 + x * 18, 140 + y * 18));
+        this.addSlot(new Slot(playerInventory, x + y * 9 + 9, 8 + x * 18, 140 + y * 18, Slot.Section.INVENTORY));
       }
     }
     for (int x = 0; x < 9; x++) {
-      this.addSlot(new Slot(playerInventory, x, 8 + x * 18, 198));
+      this.addSlot(new Slot(playerInventory, x, 8 + x * 18, 198, Slot.Section.HOTBAR));
     }
   }
 

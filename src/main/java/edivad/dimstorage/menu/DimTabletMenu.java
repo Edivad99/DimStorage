@@ -31,7 +31,7 @@ public class DimTabletMenu extends DimStorageMenu {
   private void addOwnSlots() {
     for (int y = 0; y < 6; y++) {
       for (int x = 0; x < 9; x++) {
-        this.addSlot(new Slot(chestInv, x + y * 9, 8 + x * 18, 18 + y * 18));
+        this.addSlot(new Slot(chestInv, x + y * 9, 8 + x * 18, 18 + y * 18, Slot.Section.CONTAINER));
       }
     }
   }

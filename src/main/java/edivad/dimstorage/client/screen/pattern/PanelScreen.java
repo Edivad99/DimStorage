@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import edivad.dimstorage.setup.Config;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -45,8 +45,8 @@ public class PanelScreen<T extends AbstractContainerMenu> extends BaseScreen<T> 
   }
 
   @Override
-  public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor graphics) {
+    super.extractRenderState(graphics);
     if (state == SettingsState.STATE_OPENING) {
       animationState += ANIMATION_SPEED;
       if (animationState >= SETTINGS_WIDTH) {
@@ -106,36 +106,36 @@ public class PanelScreen<T extends AbstractContainerMenu> extends BaseScreen<T> 
   }
 
   @Override
-  public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor graphics) {
+    super.extractBackground(graphics);
     int settingsX = leftPos + (this.imageWidth - SETTINGS_WIDTH);
 
     if (allowConfig) {
-      graphics.blit(RenderPipelines.GUI_TEXTURED, this.background, settingsX + this.animationState,
+      graphics.blit(GuiPipeline.TEXTURED, this.background, settingsX + this.animationState,
           topPos + 36, this.imageWidth, 36, SETTINGS_WIDTH, this.imageHeight, 256, 256);
     }
 
-    graphics.blit(RenderPipelines.GUI_TEXTURED, this.background, leftPos, topPos, 0, 0, this.imageWidth,
+    graphics.blit(GuiPipeline.TEXTURED, this.background, leftPos, topPos, 0, 0, this.imageWidth,
         this.imageHeight + 2, 256, 256);//Space to see the border
 
     // button background
-    graphics.blit(RenderPipelines.GUI_TEXTURED, this.background, getButtonX(), getButtonY(), this.imageWidth, 16, BUTTON_WIDTH,
+    graphics.blit(GuiPipeline.TEXTURED, this.background, getButtonX(), getButtonY(), this.imageWidth, 16, BUTTON_WIDTH,
         BUTTON_WIDTH, 256, 256);
 
     if (state == SettingsState.STATE_CLOSED || state == SettingsState.STATE_OPENING) {
       if (settingsButtonOver) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, this.background, getButtonX() + 6, getButtonY() - 3, this.imageWidth + 28,
+        graphics.blit(GuiPipeline.TEXTURED, this.background, getButtonX() + 6, getButtonY() - 3, this.imageWidth + 28,
             16, 8, BUTTON_WIDTH, 256, 256);
       } else {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, this.background, getButtonX() + 6, getButtonY() - 3, this.imageWidth + 20,
+        graphics.blit(GuiPipeline.TEXTURED, this.background, getButtonX() + 6, getButtonY() - 3, this.imageWidth + 20,
             16, 8, BUTTON_WIDTH, 256, 256);
       }
     } else if (state == SettingsState.STATE_OPENED || state == SettingsState.STATE_CLOSING) {
       if (settingsButtonOver) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, this.background, getButtonX() + 4, getButtonY() - 3, this.imageWidth + 44,
+        graphics.blit(GuiPipeline.TEXTURED, this.background, getButtonX() + 4, getButtonY() - 3, this.imageWidth + 44,
             16, 8, BUTTON_WIDTH, 256, 256);
       } else {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, this.background, getButtonX() + 4, getButtonY() - 3, this.imageWidth + 36,
+        graphics.blit(GuiPipeline.TEXTURED, this.background, getButtonX() + 4, getButtonY() - 3, this.imageWidth + 36,
             16, 8, BUTTON_WIDTH, 256, 256);
       }
     }
@@ -161,7 +161,7 @@ public class PanelScreen<T extends AbstractContainerMenu> extends BaseScreen<T> 
   protected void drawSettings(boolean draw) {
     drawSettings = draw;
     for (AbstractWidget widget : component) {
-      widget.visible = draw;
+      widget.setVisible(draw);
     }
   }
 

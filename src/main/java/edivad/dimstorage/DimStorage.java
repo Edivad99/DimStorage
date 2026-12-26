@@ -4,9 +4,6 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 import edivad.dimstorage.blockentity.BlockEntityDimChest;
 import edivad.dimstorage.blockentity.BlockEntityDimTank;
-import edivad.dimstorage.client.screen.ScreenDimChest;
-import edivad.dimstorage.client.screen.ScreenDimTablet;
-import edivad.dimstorage.client.screen.ScreenDimTank;
 import edivad.dimstorage.compat.top.TOPProvider;
 import edivad.dimstorage.datagen.DimStorageAdvancementProvider;
 import edivad.dimstorage.datagen.DimStorageLanguageProvider;
@@ -40,7 +37,6 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
@@ -62,7 +58,6 @@ public class DimStorage {
     ModRegistration.init(modEventBus);
     modEventBus.addListener(this::handleCommonSetup);
     modEventBus.addListener(this::handleClientSetup);
-    modEventBus.addListener(this::handleRegisterMenuScreens);
     modEventBus.addListener(this::handleGatherDataRegistryEntries);
     modEventBus.addListener(this::handleGatherData);
     modEventBus.addListener(this::registerCapabilities);
@@ -94,12 +89,6 @@ public class DimStorage {
     NeoForge.EVENT_BUS.register(new UpdateChecker(ID));
   }
 
-  private void handleRegisterMenuScreens(RegisterMenuScreensEvent event) {
-    event.register(ModRegistration.DIMCHEST_MENU.get(), ScreenDimChest::new);
-    event.register(ModRegistration.DIMTABLET_MENU.get(), ScreenDimTablet::new);
-    event.register(ModRegistration.DIMTANK_MENU.get(), ScreenDimTank::new);
-  }
-
   private void handleGatherDataRegistryEntries(GatherDataRegistryEntriesEvent event) {
     event.add(Registries.LOOT_TABLE, DimStorageLootTableProvider.create())
         .add(Registries.ADVANCEMENT, DimStorageAdvancementProvider.create())
@@ -107,9 +96,9 @@ public class DimStorage {
   }
 
   private void handleGatherData(GatherDataEvent.Client event) {
-    event.createProvider(DimStorageTagsProvider::new);
-    event.createProvider(DimStorageLanguageProvider::new);
-    event.createProvider(DimStorageModelProvider::new);
+    event.addProvider(DimStorageTagsProvider::new);
+    event.addProvider(DimStorageLanguageProvider::new);
+    event.addProvider(DimStorageModelProvider::new);
   }
 
   private void registerCommands(RegisterCommandsEvent event) {

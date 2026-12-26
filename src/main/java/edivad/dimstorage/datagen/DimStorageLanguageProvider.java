@@ -1,6 +1,5 @@
 package edivad.dimstorage.datagen;
 
-import edivad.dimstorage.DimStorage;
 import edivad.dimstorage.setup.ModRegistration;
 import edivad.dimstorage.tools.Translations;
 import net.minecraft.data.PackOutput;
@@ -9,7 +8,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 public class DimStorageLanguageProvider extends LanguageProvider {
 
   public DimStorageLanguageProvider(PackOutput packOutput) {
-    super(packOutput, DimStorage.ID, "en_us");
+    super(packOutput, "en_us");
   }
 
   @Override

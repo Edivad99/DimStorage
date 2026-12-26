@@ -66,10 +66,9 @@ public abstract class FrequencyScreen<T extends AbstractContainerMenu> extends P
   }
 
   @Override
-  public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-      float partialTicks) {
-    super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-    freqTextField.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor graphics) {
+    super.extractRenderState(graphics);
+    freqTextField.extractWidgetRenderState(graphics);
   }
 
   @Override
@@ -79,8 +78,8 @@ public abstract class FrequencyScreen<T extends AbstractContainerMenu> extends P
   }
 
   @Override
-  protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
-    super.extractLabels(graphics, xm, ym);
+  protected void extractLabels(GuiGraphicsExtractor graphics) {
+    super.extractLabels(graphics);
     if (drawSettings) {
       int posY = 45;
 

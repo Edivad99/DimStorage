@@ -27,8 +27,7 @@ public class LockButton extends AbstractButton {
   }
 
   @Override
-  protected void extractContents(GuiGraphicsExtractor guiGraphicsExtractor, int i, int i1,
-      float v) {
+  protected void extractContents(GuiGraphicsExtractor guiGraphicsExtractor) {
     this.extractDefaultSprite(guiGraphicsExtractor);
     this.extractDefaultLabel(guiGraphicsExtractor.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
   }

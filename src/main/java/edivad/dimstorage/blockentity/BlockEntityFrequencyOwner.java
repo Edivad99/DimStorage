@@ -6,10 +6,11 @@ import edivad.dimstorage.items.components.DimStorageComponents;
 import edivad.dimstorage.setup.Config;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -17,6 +18,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -154,16 +156,22 @@ public abstract class BlockEntityFrequencyOwner extends BlockEntity implements M
   public InteractionResult useItemOn(ServerPlayer player, Level level, BlockPos pos,
       InteractionHand hand) {
     if (canAccess(player)) {
-      player.openMenu(this, buf -> buf.writeBlockPos(getBlockPos()).writeBoolean(false));
+      player.openMenu(this);
     } else {
       player.sendSystemMessage(Component.literal("Access Denied!").withStyle(ChatFormatting.RED));
     }
     return InteractionResult.SUCCESS;
   }
 
+  @Override
+  public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+    buffer.writeBlockPos(this.getBlockPos());
+    buffer.writeBoolean(false);
+  }
+
   //Synchronizing on chunk load
   @Override
-  public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+  public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
     var tag = super.getUpdateTag(registries);
     tag.store("frequency", Frequency.CODEC, this.frequency);
     tag.putBoolean("locked", this.locked);

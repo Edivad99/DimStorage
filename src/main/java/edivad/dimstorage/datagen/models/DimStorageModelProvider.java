@@ -1,7 +1,6 @@
 package edivad.dimstorage.datagen.models;
 
 import java.util.stream.Stream;
-import edivad.dimstorage.DimStorage;
 import edivad.dimstorage.blocks.DimChestBlock;
 import edivad.dimstorage.blocks.DimTankBlock;
 import edivad.dimstorage.setup.ModRegistration;
@@ -20,7 +19,7 @@ import net.minecraft.world.level.block.Block;
 public class DimStorageModelProvider extends ModelProvider {
 
   public DimStorageModelProvider(PackOutput output) {
-    super(output, DimStorage.ID);
+    super(output);
   }
 
   @Override

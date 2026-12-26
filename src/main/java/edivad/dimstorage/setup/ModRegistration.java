@@ -10,14 +10,17 @@ import edivad.dimstorage.items.ItemDimBase;
 import edivad.dimstorage.menu.DimChestMenu;
 import edivad.dimstorage.menu.DimTabletMenu;
 import edivad.dimstorage.menu.DimTankMenu;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.network.IContainerFactory;
+import net.neoforged.neoforge.network.ExtendedMenuSupplier;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -30,9 +33,9 @@ public class ModRegistration {
   private static final DeferredRegister.Items ITEMS =
       DeferredRegister.createItems(DimStorage.ID);
   private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY =
-      DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, DimStorage.ID);
+      DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, DimStorage.ID);
   private static final DeferredRegister<MenuType<?>> MENU =
-      DeferredRegister.create(BuiltInRegistries.MENU, DimStorage.ID);
+      DeferredRegister.create(Registries.MENU, DimStorage.ID);
 
 
   public static final DeferredBlock<DimChestBlock> DIMCHEST =
@@ -62,34 +65,15 @@ public class ModRegistration {
       BLOCK_ENTITY.register("dimensional_tank", () -> new BlockEntityType<>(BlockEntityDimTank::new, DIMTANK.get()));
 
   public static final DeferredHolder<MenuType<?>, MenuType<DimChestMenu>> DIMCHEST_MENU =
-      MENU.register("dimensional_chest", () ->
-          new MenuType<>((IContainerFactory<DimChestMenu>) (id, inventory, buf) -> {
-            var pos = buf.readBlockPos();
-            var blockEntity = inventory.player.level().getBlockEntity(pos);
-            boolean isOpen = buf.readBoolean();
-            if (!(blockEntity instanceof BlockEntityDimChest chest)) {
-              DimStorage.LOGGER.error("Wrong type of block entity (expected BlockEntityDimChest)!");
-              return null;
-            }
-            return new DimChestMenu(id, inventory.player.getInventory(), chest, isOpen);
-          }, FeatureFlags.DEFAULT_FLAGS));
+      MENU.register("dimensional_chest",
+          () -> blockEntityMenu(BlockEntityDimChest.class, DimChestMenu::new));
   public static final DeferredHolder<MenuType<?>, MenuType<DimTankMenu>> DIMTANK_MENU =
-      MENU.register("dimensional_tank", () ->
-          new MenuType<>((IContainerFactory<DimTankMenu>) (id, inventory, buf) -> {
-            var pos = buf.readBlockPos();
-            var blockEntity = inventory.player.level().getBlockEntity(pos);
-            boolean isOpen = buf.readBoolean();
-            if (!(blockEntity instanceof BlockEntityDimTank tank)) {
-              DimStorage.LOGGER.error("Wrong type of block entity (expected BlockEntityDimTank)!");
-              return null;
-            }
-            return new DimTankMenu(id, inventory.player.getInventory(), tank, isOpen);
-          }, FeatureFlags.DEFAULT_FLAGS));
-
+      MENU.register("dimensional_tank",
+          () -> blockEntityMenu(BlockEntityDimTank.class, DimTankMenu::new));
   public static final DeferredHolder<MenuType<?>, MenuType<DimTabletMenu>> DIMTABLET_MENU =
-      MENU.register("dimensional_tablet", () ->
-          new MenuType<>((IContainerFactory<DimTabletMenu>) (id, inventory, buf) ->
-              new DimTabletMenu(id, inventory.player.getInventory(), inventory.player.level()),
+      MENU.register("dimensional_tablet",
+          () -> new MenuType<>(
+              (id, inventory) -> new DimTabletMenu(id, inventory, inventory.player.level()),
               FeatureFlags.DEFAULT_FLAGS));
 
   public static void init(IEventBus eventBus) {
@@ -97,5 +81,25 @@ public class ModRegistration {
     ITEMS.register(eventBus);
     BLOCK_ENTITY.register(eventBus);
     MENU.register(eventBus);
+  }
+
+  private static <T extends AbstractContainerMenu, E extends BlockEntity> MenuType<T>
+  blockEntityMenu(Class<E> entityType, CustomMenuFactory<T, E> factory) {
+    ExtendedMenuSupplier<T> containerFactory = (id, inventory, packetBuffer) -> {
+      var blockPos = packetBuffer.readBlockPos();
+      var isOpen = packetBuffer.readBoolean();
+      var entity = inventory.player.level().getBlockEntity(blockPos);
+      if (entityType.isInstance(entity)) {
+        return factory.create(id, inventory, entityType.cast(entity), isOpen);
+      }
+      throw new IllegalStateException(
+          "Cannot find block entity of type %s at [%s]".formatted(entityType.getName(), blockPos));
+    };
+    return new MenuType<>(containerFactory, FeatureFlags.DEFAULT_FLAGS);
+  }
+
+  private interface CustomMenuFactory<C extends AbstractContainerMenu, T> {
+
+    C create(int id, Inventory inventory, T data, boolean isOpen);
   }
 }

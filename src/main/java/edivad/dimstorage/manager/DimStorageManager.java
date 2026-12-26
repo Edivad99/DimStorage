@@ -10,11 +10,13 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import edivad.dimstorage.DimStorage;
 import edivad.dimstorage.api.AbstractDimStorage;
 import edivad.dimstorage.api.DimStoragePlugin;
 import edivad.dimstorage.api.Frequency;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
@@ -32,13 +34,13 @@ public class DimStorageManager extends SavedData {
 
   private static final Logger LOGGER = LogUtils.getLogger();
 
-  private static final SavedDataType<DimStorageManager> TYPE = new SavedDataType<>(
-      DimStorage.id("inventories"),
-      DimStorageManager::new,
-      serverLevel -> RecordCodecBuilder.create(instance -> instance.group(
+  private static final Codec<DimStorageManager> CODEC =
+      RecordCodecBuilder.create(instance -> instance.group(
           CompoundTag.CODEC.fieldOf("tag").forGetter(DimStorageManager::getTag)
-      ).apply(instance, compoundTag -> new DimStorageManager(serverLevel, compoundTag)))
-  );
+      ).apply(instance, DimStorageManager::new));
+
+  private static final SavedDataType<DimStorageManager> TYPE = new SavedDataType<>(
+      DimStorage.id("inventories"), DimStorageManager::new, CODEC);
 
   private static final HashMap<String, DimStoragePlugin> PLUGINS = new HashMap<>();
   @Nullable
@@ -49,13 +51,22 @@ public class DimStorageManager extends SavedData {
   private final Map<String, AbstractDimStorage> storageMap;
   private final Map<String, List<AbstractDimStorage>> storageList;
   private final List<AbstractDimStorage> dirtyStorage;
-  private final Level level;
-  private CompoundTag saveTag;
+  private final CompoundTag saveTag;
+  @Nullable
+  private Level level;
 
-  private DimStorageManager(@Nullable Level level) {
-    this.level = Objects.requireNonNull(level, "level");
-    this.client = level.isClientSide();
-    this.saveTag = new CompoundTag();
+  private DimStorageManager() {
+    this(new CompoundTag());
+  }
+
+  private DimStorageManager(CompoundTag compoundTag) {
+    this(null, compoundTag.getCompound("inventory").orElseGet(CompoundTag::new));
+  }
+
+  private DimStorageManager(@Nullable Level level, CompoundTag saveTag) {
+    this.level = level;
+    this.client = level != null && level.isClientSide();
+    this.saveTag = saveTag;
 
     storageMap = Collections.synchronizedMap(new HashMap<>());
     storageList = Collections.synchronizedMap(new HashMap<>());
@@ -66,16 +77,11 @@ public class DimStorageManager extends SavedData {
     }
   }
 
-  private DimStorageManager(@Nullable Level level, CompoundTag compoundTag) {
-    this(level);
-    this.saveTag = compoundTag.getCompound("inventory").orElse(new CompoundTag());
-  }
-
   public static void reloadManager(Level level) {
     if (level instanceof ServerLevel serverLevel) {
       SERVER_MANAGER = get(serverLevel);
     } else {
-      CLIENT_MANAGER = new DimStorageManager(level);
+      CLIENT_MANAGER = new DimStorageManager(level, new CompoundTag());
     }
   }
 
@@ -90,7 +96,15 @@ public class DimStorageManager extends SavedData {
   }
 
   private static DimStorageManager get(ServerLevel level) {
-    return level.getDataStorage().computeIfAbsent(TYPE);
+    // Every dimension has its own data storage, the inventories are always saved in the overworld
+    var overworld = level.getServer().overworld();
+    var manager = overworld.getDataStorage().computeIfAbsent(TYPE);
+    manager.level = overworld;
+    return manager;
+  }
+
+  private RegistryAccess registryAccess() {
+    return Objects.requireNonNull(this.level, "level").registryAccess();
   }
 
   public static void registerPlugin(DimStoragePlugin plugin) {
@@ -118,7 +132,7 @@ public class DimStorageManager extends SavedData {
     var tag = new CompoundTag();
     try(var scopedCollector = new ProblemReporter.ScopedCollector(() -> "DimStorageManager", LOGGER)) {
       for (var inv : dirtyStorage) {
-        TagValueOutput out = TagValueOutput.createWithContext(scopedCollector, level.registryAccess());
+        TagValueOutput out = TagValueOutput.createWithContext(scopedCollector, registryAccess());
         inv.serialize(out);
         inv.setClean();
         saveTag.put(buildKey(inv.freq, inv.type()), out.buildResult());
@@ -142,7 +156,7 @@ public class DimStorageManager extends SavedData {
 
       if (!client && saveTag.contains(key)) {
         try(var scopedCollector = new ProblemReporter.ScopedCollector(() -> "DimStorageManager", LOGGER)) {
-          var in = TagValueInput.create(scopedCollector, level.registryAccess(),
+          var in = TagValueInput.create(scopedCollector, registryAccess(),
               saveTag.getCompound(key).orElseThrow());
           storage.deserialize(in);
         }
@@ -163,10 +177,9 @@ public class DimStorageManager extends SavedData {
 
     @SubscribeEvent
     public void onWorldLoad(LevelEvent.Load event) {
-      if (event.getLevel() instanceof ServerLevel serverLevel) {
+      if (event.getLevel() instanceof ServerLevel serverLevel
+          && serverLevel.dimension() == Level.OVERWORLD) {
         reloadManager(serverLevel);
-      } else {
-        DimStorage.LOGGER.warn("Unable to reload the manager");
       }
     }
 

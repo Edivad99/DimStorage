@@ -3,6 +3,7 @@ package edivad.dimstorage.network.to_server;
 import edivad.dimstorage.DimStorage;
 import edivad.dimstorage.blockentity.BlockEntityDimTank;
 import edivad.dimstorage.menu.DimTankMenu;
+import edivad.dimstorage.menu.ReopenMenuProvider;
 import edivad.dimstorage.setup.ModRegistration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -54,7 +55,7 @@ public record UpdateDimTank(
           message.locked);
       tank.setAutoEject(message.autoEject);
       level.sendBlockUpdated(message.pos, tank.getBlockState(), tank.getBlockState(), Block.UPDATE_ALL);
-      player.openMenu(tank, buf -> buf.writeBlockPos(message.pos).writeBoolean(true));
+      player.openMenu(new ReopenMenuProvider(tank));
     });
   }
 }

@@ -1,7 +1,8 @@
 package edivad.dimstorage.setup;
 
 import edivad.dimstorage.client.render.blockentity.DimChestRenderer;
-import edivad.dimstorage.client.render.blockentity.DimTankRenderer;
+import edivad.dimstorage.client.render.blockentity.DimStorageBlockEntityRenderers;
+import edivad.dimstorage.client.screen.DimStorageMenuScreens;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
@@ -9,7 +10,8 @@ public class ClientSetup {
 
   public static void init(IEventBus modEventBus) {
     modEventBus.addListener(ClientSetup::registerLayerDefinitions);
-    modEventBus.addListener(ClientSetup::registerRenders);
+    DimStorageMenuScreens.register(modEventBus);
+    DimStorageBlockEntityRenderers.register(modEventBus);
   }
 
   private static void registerLayerDefinitions(
@@ -24,10 +26,5 @@ public class ClientSetup {
         () -> DimChestRenderer.createIndicatorLayer(2));
     event.registerLayerDefinition(DimChestRenderer.RED_INDICATOR_LAYER,
         () -> DimChestRenderer.createIndicatorLayer(4));
-  }
-
-  private static void registerRenders(EntityRenderersEvent.RegisterRenderers event) {
-    event.registerBlockEntityRenderer(ModRegistration.DIMCHEST_TILE.get(), DimChestRenderer::new);
-    event.registerBlockEntityRenderer(ModRegistration.DIMTANK_TILE.get(), DimTankRenderer::new);
   }
 }

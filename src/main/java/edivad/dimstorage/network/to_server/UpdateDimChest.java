@@ -3,6 +3,7 @@ package edivad.dimstorage.network.to_server;
 import edivad.dimstorage.DimStorage;
 import edivad.dimstorage.blockentity.BlockEntityDimChest;
 import edivad.dimstorage.menu.DimChestMenu;
+import edivad.dimstorage.menu.ReopenMenuProvider;
 import edivad.dimstorage.setup.ModRegistration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -52,7 +53,7 @@ public record UpdateDimChest(
       chest.applyClientSettings(player, message.channel, message.privateFrequency,
           message.locked);
       level.sendBlockUpdated(message.pos, chest.getBlockState(), chest.getBlockState(), Block.UPDATE_ALL);
-      player.openMenu(chest, buf -> buf.writeBlockPos(message.pos).writeBoolean(true));
+      player.openMenu(new ReopenMenuProvider(chest));
     });
   }
 }

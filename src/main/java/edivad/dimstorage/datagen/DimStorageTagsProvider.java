@@ -1,7 +1,6 @@
 package edivad.dimstorage.datagen;
 
 import java.util.concurrent.CompletableFuture;
-import edivad.dimstorage.DimStorage;
 import edivad.dimstorage.setup.ModRegistration;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -12,7 +11,7 @@ public class DimStorageTagsProvider extends BlockTagsProvider {
 
   public DimStorageTagsProvider(PackOutput packOutput,
       CompletableFuture<HolderLookup.Provider> lookupProvider) {
-    super(packOutput, lookupProvider, DimStorage.ID);
+    super(packOutput, lookupProvider);
   }
 
   @Override

@@ -4,7 +4,7 @@ import edivad.dimstorage.DimStorage;
 import edivad.dimstorage.client.screen.pattern.BaseScreen;
 import edivad.dimstorage.menu.DimTabletMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -19,10 +19,9 @@ public class ScreenDimTablet extends BaseScreen<DimTabletMenu> {
   }
 
   @Override
-  public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-      float partialTicks) {
-    super.extractBackground(graphics, mouseX, mouseY, partialTicks);
-    graphics.blit(RenderPipelines.GUI_TEXTURED, DIMTABLET_GUI, this.leftPos, this.topPos, 0, 0,
+  public void extractBackground(GuiGraphicsExtractor graphics) {
+    super.extractBackground(graphics);
+    graphics.blit(GuiPipeline.TEXTURED, DIMTABLET_GUI, this.leftPos, this.topPos, 0, 0,
         this.imageWidth, this.imageHeight + 2, 256, 256);//Space to see the border
   }
 }

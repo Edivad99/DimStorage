@@ -9,10 +9,15 @@ import edivad.dimstorage.storage.DimTankStorage;
 import edivad.dimstorage.tools.Translations;
 import edivad.edivadlib.tools.utils.FluidUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.registries.datamaps.builtin.FluidTemperature;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
 public class ScreenDimTank extends FrequencyScreen<DimTankMenu> {
 
@@ -28,6 +33,13 @@ public class ScreenDimTank extends FrequencyScreen<DimTankMenu> {
     return pixels - x;
   }
 
+  private static FluidTemperature getTemperature(Holder<Fluid> fluid) {
+    var temperature = fluid.getData(NeoForgeDataMaps.FLUID_TEMPERATURES);
+    // Fluids without an explicit value have the same temperature as water
+    return temperature == null
+        ? new FluidTemperature(FluidTemperature.WATER_TEMPERATURE) : temperature;
+  }
+
   @Override
   protected void init() {
     super.init();
@@ -39,12 +51,12 @@ public class ScreenDimTank extends FrequencyScreen<DimTankMenu> {
   }
 
   @Override
-  protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
-    super.extractLabels(graphics, xm, ym);
+  protected void extractLabels(GuiGraphicsExtractor graphics) {
+    super.extractLabels(graphics);
     var liquidStack = ((BlockEntityDimTank) blockEntityFrequencyOwner).liquidState.clientLiquid;
 
     if (!liquidStack.isEmpty()) {
-      var fluidType = liquidStack.getFluid().getFluidType();
+      var fluid = liquidStack.typeHolder();
       String liquidName = liquidStack.getHoverName().getString();
       graphics.text(this.font,
           Component.translatable(Translations.LIQUID,
@@ -54,15 +66,15 @@ public class ScreenDimTank extends FrequencyScreen<DimTankMenu> {
           Component.translatable(Translations.AMOUNT, liquidStack.getAmount()),
           50, 35, 0xFF333333, false);
       graphics.text(this.font,
-          Component.translatable(Translations.TEMPERATURE, fluidType.getTemperature() - 273),
+          Component.translatable(Translations.TEMPERATURE, getTemperature(fluid).celcius()),
           50, 45, 0xFF333333, false);
       graphics.text(this.font,
-          Component.translatable(Translations.LUMINOSITY, fluidType.getLightLevel()),
+          Component.translatable(Translations.LUMINOSITY, fluid.value().getLightEmission()),
           50, 55, 0xFF333333, false);
       graphics.text(this.font,
           Component.translatable(Translations.GAS)
               .append(" ")
-              .append(fluidType.isLighterThanAir()
+              .append(fluid.is(Tags.Fluids.GASEOUS)
                   ? Component.translatable(Translations.YES)
                   : Component.translatable(Translations.NO)),
           50, 65, 0xFF333333, false);
@@ -74,8 +86,8 @@ public class ScreenDimTank extends FrequencyScreen<DimTankMenu> {
   }
 
   @Override
-  public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-    super.extractContents(graphics, mouseX, mouseY, a);
+  public void extractContents(GuiGraphicsExtractor graphics) {
+    super.extractContents(graphics);
     var fluid = ((BlockEntityDimTank) blockEntityFrequencyOwner).liquidState.clientLiquid;
     int z = getFluidScaled(60, fluid.getAmount());
     if (!fluid.isEmpty()) {
@@ -83,7 +95,7 @@ public class ScreenDimTank extends FrequencyScreen<DimTankMenu> {
 
       var color = FluidUtils.getLiquidColorWithBiome(fluid, blockEntityFrequencyOwner);
 
-      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fluidTexture, this.leftPos + 11,
+      graphics.blitSprite(GuiPipeline.TEXTURED, fluidTexture, this.leftPos + 11,
           this.topPos + 21 + z, 16, 60 - z, color);
     }
   }

@@ -12,6 +12,7 @@ issueTrackerURL = "https://github.com/Edivad99/DimStorage/issues"
   credits = "I would like to thank Thegaarnik for giving me the opportunity to publish and update this mod."
   authors = "Edivad99"
   description = "DimStorage add a technologic version of ender chest system with owner, frequence selection and lock system."
+  iconFile = "dimstorage_icon.png"
 
 [[dependencies.dimstorage]]
   modId = "neoforge"
